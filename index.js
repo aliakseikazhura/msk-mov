@@ -151,22 +151,31 @@ class TelegramBotHandler {
     // Flow 1 (exact range): findSuitableTripsByDate('2026-12-10 10:00', '2026-12-11 12:00')
     // Flow 2 (day range):   findSuitableTripsByDate('2026-12-10 10:00')  → until end of that day
     async findSuitableTripsByDate(startDatetime, endDatetime = null) {
+        const flow = endDatetime ? 'flow1 (exact range)' : 'flow2 (day range)';
+        console.log(`[findSuitableTripsByDate] ${flow} | start="${startDatetime}" end="${endDatetime}"`);
+
         const [startDate, startTime = '00:00'] = startDatetime.split(' ');
         const [endDate, endTime = '23:59'] = endDatetime
             ? endDatetime.split(' ')
             : [startDate, '23:59'];
 
         const dates = this.getDateRange(startDate, endDate);
+        console.log(`[findSuitableTripsByDate] loading dates: ${dates.join(', ')} | window: ${startDate}T${startTime} → ${endDate}T${endTime}`);
+
         const tripsArrays = await Promise.all(dates.map(d => this.loadTrips(d)));
         const allTrips = tripsArrays.flatMap(trips => Object.values(trips));
+        console.log(`[findSuitableTripsByDate] total trips loaded: ${allTrips.length}`);
 
         const startMs = new Date(`${startDate}T${startTime}`).getTime();
         const endMs = new Date(`${endDate}T${endTime}`).getTime();
 
-        return allTrips.filter(trip => {
+        const result = allTrips.filter(trip => {
             const tripMs = new Date(trip.datetime).getTime();
             return trip.free_seats > 0 && trip.active && tripMs >= startMs && tripMs <= endMs;
         });
+        console.log(`[findSuitableTripsByDate] matching trips: ${result.length}`);
+
+        return result;
     }
 
     getDateRange(startDate, endDate) {
