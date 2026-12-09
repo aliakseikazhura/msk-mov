@@ -130,7 +130,7 @@ class TelegramBotHandler {
             const allAvailableTrips = [];
 
             const availableTrips = await Promise.all([
-                this.findSuitableTripsByDate('2025-12-30', '01')
+                this.findSuitableTripsByDate('2025-12-30 01:00')
             ]);
             availableTrips.forEach((trips) => allAvailableTrips.push(...trips));
 
