@@ -144,7 +144,9 @@ class TelegramBotHandler {
             await this.sendMessageToAllUsers(message);
             await this.informAdmin(`finished ${COUNT}`);
         } catch (err) {
-            this.informAdmin("errrrrr222")
+            console.error(err);
+            this.informAdmin("errrrrr222");
+            this.informAdmin(err.message);
         }
     }
 
