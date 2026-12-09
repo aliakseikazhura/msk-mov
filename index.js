@@ -130,7 +130,8 @@ class TelegramBotHandler {
             const allAvailableTrips = [];
 
             const availableTrips = await Promise.all([
-                this.findSuitableTripsByDate('2025-12-30 01:00')
+                this.findSuitableTripsByDate('2026-12-11 16:00', '2026-12-11 16:10'),
+                this.findSuitableTripsByDate('2026-12-12 14:20', '2026-12-12 14:25')
             ]);
             availableTrips.forEach((trips) => allAvailableTrips.push(...trips));
 
@@ -147,15 +148,36 @@ class TelegramBotHandler {
         }
     }
 
-    async findSuitableTripsByDate(date, time) {
-        const trips = await this.loadTrips(date);
-        return Object.values(trips)
-            .filter(trip => {
-                // const depTime = +trip.departure_time.split(":")[0];
-                // return trip.free_seats > 0 && depTime >= time && trip.active;
-                const routeDate = trip.datetime.split("T")[0];
-                return routeDate === date && trip.free_seats > 0 && trip.active;
-            });
+    // Flow 1 (exact range): findSuitableTripsByDate('2026-12-10 10:00', '2026-12-11 12:00')
+    // Flow 2 (day range):   findSuitableTripsByDate('2026-12-10 10:00')  → until end of that day
+    async findSuitableTripsByDate(startDatetime, endDatetime = null) {
+        const [startDate, startTime = '00:00'] = startDatetime.split(' ');
+        const [endDate, endTime = '23:59'] = endDatetime
+            ? endDatetime.split(' ')
+            : [startDate, '23:59'];
+
+        const dates = this.getDateRange(startDate, endDate);
+        const tripsArrays = await Promise.all(dates.map(d => this.loadTrips(d)));
+        const allTrips = tripsArrays.flatMap(trips => Object.values(trips));
+
+        const startMs = new Date(`${startDate}T${startTime}`).getTime();
+        const endMs = new Date(`${endDate}T${endTime}`).getTime();
+
+        return allTrips.filter(trip => {
+            const tripMs = new Date(trip.datetime).getTime();
+            return trip.free_seats > 0 && trip.active && tripMs >= startMs && tripMs <= endMs;
+        });
+    }
+
+    getDateRange(startDate, endDate) {
+        const dates = [];
+        const current = new Date(`${startDate}T00:00:00`);
+        const end = new Date(`${endDate}T00:00:00`);
+        while (current <= end) {
+            dates.push(current.toISOString().split('T')[0]);
+            current.setDate(current.getDate() + 1);
+        }
+        return dates;
     }
 
     async loadTrips(date, cityNumber = 1) {
