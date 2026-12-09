@@ -197,6 +197,7 @@ class TelegramBotHandler {
         const formData = new FormData();
         formData.append('date', date);
         formData.append('from_city', cityNumber);
+        formData.append('dest_city', 2);
 
         // Axios POST request with form data
         const {data: {data: {trips}}} = await axios.post(apiUrl, formData, {
