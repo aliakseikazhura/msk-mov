@@ -130,8 +130,7 @@ class TelegramBotHandler {
             const allAvailableTrips = [];
 
             const availableTrips = await Promise.all([
-                this.findSuitableTripsByDate('2026-12-11 16:00', '2026-12-11 16:10'),
-                this.findSuitableTripsByDate('2026-12-12 14:20', '2026-12-12 14:25')
+                this.findSuitableTripsByDate('2026-12-20 14:20', '2026-12-20 14:25')
             ]);
             availableTrips.forEach((trips) => allAvailableTrips.push(...trips));
 
@@ -196,8 +195,8 @@ class TelegramBotHandler {
 
         const formData = new FormData();
         formData.append('date', date);
-        formData.append('from_city', cityNumber);
-        formData.append('dest_city', 2);
+        formData.append('from_city', 2);
+        formData.append('dest_city', 1);
 
         // Axios POST request with form data
         const {data: {data: {trips}}} = await axios.post(apiUrl, formData, {
